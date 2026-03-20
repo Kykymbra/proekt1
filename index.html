@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Рестораны России | Система рекомендаций</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍽️</text></svg>">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.2s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-tertiary: #64748b;
+            --accent-primary: #e11d48;
+            --accent-hover: #be123c;
+            --accent-soft: #fff1f2;
+            --border-color: #e2e8f0;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
+            --hover-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.15);
+            --gradient-start: #e11d48;
+            --gradient-end: #fb7185;
+            --success-bg: #f0fdf4;
+            --success-color: #166534;
+            --warning-bg: #fffbeb;
+            --warning-color: #854d0e;
+            --footer-bg: #1e293b;
+            --footer-text: #f1f5f9;
+            --modal-overlay: rgba(15, 23, 42, 0.5);
+            --selection-color: #fecdd3;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #e2e8f0;
+            --text-tertiary: #94a3b8;
+            --accent-primary: #fb7185;
+            --accent-hover: #fda4af;
+            --accent-soft: #312e41;
+            --border-color: #475569;
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.2);
+            --hover-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.5);
+            --gradient-start: #fb7185;
+            --gradient-end: #f43f5e;
+            --success-bg: #1a2e22;
+            --success-color: #86efac;
+            --warning-bg: #32281a;
+            --warning-color: #fde047;
+            --footer-bg: #020617;
+            --footer-text: #f1f5f9;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --selection-color: #5b3441;
+        }
+
+        body {
+            font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        ::selection {
+            background-color: var(--selection-color);
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--card-shadow);
+        }
+
+        header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+            color: var(--accent-primary);
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo .subtitle {
+            font-size: 0.875rem;
+            color: var(--text-tertiary);
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+
+        nav ul {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        nav ul li a:hover {
+            color: var(--accent-primary);
+            background-color: var(--accent-soft);
+        }
+
+        nav ul li a.active {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
+        }
+
+        [data-theme="dark"] nav ul li a.active {
+            color: #0f172a;
+        }
+
+        .theme-toggle {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            width: 40px;
+            height: 40px;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .auth-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 0.5rem 1.2rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .auth-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: var(--accent-soft);
+        }
+
+        .auth-btn.primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            border: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            padding: 0.4rem 1rem;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .section {
+            display: none;
+            padding: 3rem 0 4rem;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .section-description {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin-bottom: 2.5rem;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 4rem;
+        }
+
+        .hero-content h2 {
+            font-size: 3.2rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+
+        .hero-image .image-placeholder {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            padding: 3rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            animation: morphing 10s infinite;
+        }
+
+        @keyframes morphing {
+            0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+            25% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; }
+            50% { border-radius: 70% 30% 30% 70% / 70% 70% 30% 30%; }
+            75% { border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%; }
+            100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; }
+        }
+
+        .hero-image i {
+            font-size: 4rem;
+            color: white;
+            filter: drop-shadow(0 10px 15px rgba(0,0,0,0.2));
+        }
+
+        .btn-primary, .btn-secondary, .btn-next, .btn-prev, .btn-submit {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            box-shadow: 0 8px 18px rgba(225, 29, 72, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 25px rgba(225, 29, 72, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+
+        .category-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.8rem 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: var(--card-shadow);
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-primary);
+            box-shadow: var(--hover-shadow);
+        }
+
+        .category-card i {
+            font-size: 2.2rem;
+            color: var(--accent-primary);
+            margin-bottom: 0.8rem;
+        }
+
+        .category-card span {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .restaurant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .restaurant-card {
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            border: 1px solid var(--border-color);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+            border-color: var(--accent-primary);
+        }
+
+        .card-image {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .restaurant-card:hover .card-image img {
+            transform: scale(1.1);
+        }
+
+        .image-placeholder-card {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-placeholder-card i {
+            font-size: 4rem;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .card-badge i {
+            color: #fbbf24;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-header h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.2rem;
+            background: var(--bg-tertiary);
+            padding: 0.3rem 0.8rem;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .card-rating i {
+            color: #fbbf24;
+            font-size: 0.9rem;
+        }
+
+        .card-cuisine {
+            color: var(--accent-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-cuisine i {
+            font-size: 0.9rem;
+        }
+
+        .card-description {
+            color: var(--text-tertiary);
+            font-size: 0.95rem;
+            margin: 0.8rem 0;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            margin: 1rem 0;
+            padding: 1rem 0;
+            border-top: 1px dashed var(--border-color);
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .card-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .card-info-item i {
+            width: 20px;
+            color: var(--accent-primary);
+            font-size: 1rem;
+        }
+
+        .card-info-item span {
+            flex: 1;
+        }
+
+        .card-info-item .info-label {
+            font-weight: 500;
+            color: var(--text-tertiary);
+            margin-right: 0.5rem;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+
+        .card-price {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .price-tag {
+            background: var(--accent-soft);
+            color: var(--accent-primary);
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .favorite-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .favorite-btn:hover {
+            color: var(--accent-primary);
+            background: var(--accent-soft);
+            transform: scale(1.1);
+        }
+
+        .favorite-btn.active {
+            color: var(--accent-primary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            border: 2px dashed var(--border-color);
+            grid-column: 1 / -1;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--text-tertiary);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-tertiary);
+        }
+
+        .preferences-form {
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 3rem;
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        .form-step h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .preferences-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .preference-option {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preference-option:hover {
+            border-color: var(--accent-primary);
+            background: var(--accent-soft);
+            transform: scale(1.02);
+        }
+
+        .preference-option.selected {
+            border: 2px solid var(--accent-primary);
+            background: var(--accent-soft);
+        }
+
+        .preference-option i {
+            font-size: 2rem;
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-navigation {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .search-filters {
+            background: var(--bg-secondary);
+            border-radius: 30px;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .filter-group select, .filter-group input {
+            padding: 0.8rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .filter-group input {
+            cursor: text;
+        }
+
+        .search-stats {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-stats h3 {
+            font-size: 1.3rem;
+            color: var(--text-primary);
+        }
+
+        .search-stats span {
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .about-text p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .about-text ul {
+            list-style: none;
+            margin-top: 1.5rem;
+        }
+
+        .about-text li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .about-text li:before {
+            content: "✓";
+            color: var(--accent-primary);
+            font-weight: 700;
+            background: var(--accent-soft);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .about-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2rem 1rem;
+            text-align: center;
+        }
+
+        .stat-card i {
+            font-size: 2.5rem;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .stat-text {
+            color: var(--text-tertiary);
+        }
+
+        footer {
+            background: var(--footer-bg);
+            color: var(--footer-text);
+            margin-top: auto;
+            padding: 3rem 0 1.5rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section li {
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a {
+            color: var(--footer-text);
+            text-decoration: none;
+            opacity: 0.8;
+            transition: opacity 0.2s ease;
+        }
+
+        .footer-section a:hover {
+            opacity: 1;
+            color: var(--accent-primary);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .social-icons a {
+            font-size: 1.3rem;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: var(--modal-overlay);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 30px;
+            padding: 2rem;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-tertiary);
+            transition: color 0.2s ease;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            color: var(--accent-primary);
+        }
+
+        /* Аутентификация */
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .auth-tab {
+            background: none;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.2s ease;
+        }
+
+        .auth-tab.active {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-form h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .auth-form input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+        }
+
+        .restaurant-detail {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .detail-image {
+            width: 100%;
+            height: 250px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .detail-header h2 {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .detail-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-tertiary);
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-weight: 600;
+        }
+
+        .detail-rating i {
+            color: #fbbf24;
+        }
+
+        .detail-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            background: var(--bg-tertiary);
+            padding: 1.5rem;
+            border-radius: 20px;
+        }
+
+        .detail-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .detail-info-item:last-child {
+            border-bottom: none;
+        }
+
+        .detail-info-item i {
+            width: 24px;
+            color: var(--accent-primary);
+            font-size: 1.2rem;
+            margin-top: 0.2rem;
+        }
+
+        .detail-info-item div {
+            flex: 1;
+        }
+
+        .detail-info-item strong {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: var(--text-primary);
+        }
+
+        .detail-description {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 1.1rem;
+            padding: 1rem 0;
+        }
+
+        .detail-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .feature-tag {
+            background: var(--accent-soft);
+            color: var(--accent-primary);
+            padding: 0.5rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-favorite-btn {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            transition: all 0.2s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .detail-favorite-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: var(--accent-soft);
+        }
+
+        .detail-favorite-btn.active {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        @media (max-width: 768px) {
+            header .container {
+                height: 70px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            nav.active {
+                display: block;
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: var(--bg-secondary);
+                border-bottom: 1px solid var(--border-color);
+                padding: 1rem 2rem;
+            }
+
+            nav.active ul {
+                flex-direction: column;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .hero-content h2 {
+                font-size: 2.5rem;
+            }
+
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .logo h1 {
+                font-size: 1.2rem;
+            }
+
+            .logo .subtitle {
+                display: none;
+            }
+
+            .search-filters {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            h2 {
+                font-size: 2rem;
+            }
+
+            .restaurant-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .restaurant-card {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--bg-secondary);
+            border-left: 4px solid var(--accent-primary);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--hover-shadow);
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            max-width: 300px;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success {
+            border-left-color: #10b981;
+        }
+
+        .notification.error {
+            border-left-color: #ef4444;
+        }
+
+        .notification.info {
+            border-left-color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-utensils"></i>
+                <h1>Рестораны России</h1>
+                <span class="subtitle">рекомендательная система</span>
+            </div>
+            <nav id="mainNav">
+                <ul>
+                    <li><a href="#" class="active" data-section="home">Главная</a></li>
+                    <li><a href="#" data-section="recommendations">Рекомендации</a></li>
+                    <li><a href="#" data-section="search">Поиск</a></li>
+                    <li><a href="#" data-section="favorites">Избранное</a></li>
+                    <li><a href="#" data-section="about">О проекте</a></li>
+                </ul>
+            </nav>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div class="auth-buttons" id="authButtons"></div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="home" class="section active">
+            <div class="container">
+                <div class="hero">
+                    <div class="hero-content">
+                        <h2>Найдите идеальный ресторан для любого случая</h2>
+                        <p>Персонализированные рекомендации на основе ваших предпочтений и настроения</p>
+                        <button class="btn-primary" id="startRecommendation">
+                            <i class="fas fa-magic" style="margin-right: 0.5rem;"></i>
+                            Начать подбор
+                        </button>
+                    </div>
+                    <div class="hero-image">
+                        <div class="image-placeholder">
+                            <i class="fas fa-utensils"></i>
+                            <i class="fas fa-pizza-slice"></i>
+                            <i class="fas fa-cocktail"></i>
+                            <i class="fas fa-ice-cream"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-recommendations">
+                    <h3>Быстрый подбор по кухне</h3>
+                    <div class="category-grid">
+                        <div class="category-card" data-cuisine="Узбекская">
+                            <i class="fas fa-utensils"></i>
+                            <span>Узбекская</span>
+                        </div>
+                        <div class="category-card" data-cuisine="Морепродукты">
+                            <i class="fas fa-fish"></i>
+                            <span>Морепродукты</span>
+                        </div>
+                        <div class="category-card" data-cuisine="Стейк-хаус">
+                            <i class="fas fa-fire"></i>
+                            <span>Стейк-хаус</span>
+                        </div>
+                        <div class="category-card" data-cuisine="Грузинская">
+                            <i class="fas fa-utensils"></i>
+                            <span>Грузинская</span>
+                        </div>
+                        <div class="category-card" data-cuisine="Паназиатская">
+                            <i class="fas fa-bowl-rice"></i>
+                            <span>Паназиатская</span>
+                        </div>
+                        <div class="category-card" data-cuisine="Итальянская">
+                            <i class="fas fa-pizza-slice"></i>
+                            <span>Итальянская</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="popular-restaurants">
+                    <h3>Популярные рестораны</h3>
+                    <div class="restaurant-grid" id="popularRestaurants"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendations" class="section">
+            <div class="container">
+                <h2>Персонализированные рекомендации</h2>
+                <p class="section-description">Ответьте на несколько вопросов, и мы подберем идеальные места</p>
+                
+                <div class="preferences-form" id="preferencesForm">
+                    <div class="form-step active" id="step1">
+                        <h3>Какую кухню предпочитаете?</h3>
+                        <div class="preferences-grid">
+                            <div class="preference-option" data-value="Узбекская">
+                                <i class="fas fa-utensils"></i>
+                                <span>Узбекская</span>
+                            </div>
+                            <div class="preference-option" data-value="Морепродукты">
+                                <i class="fas fa-fish"></i>
+                                <span>Морепродукты</span>
+                            </div>
+                            <div class="preference-option" data-value="Стейк-хаус">
+                                <i class="fas fa-fire"></i>
+                                <span>Стейк-хаус</span>
+                            </div>
+                            <div class="preference-option" data-value="Грузинская">
+                                <i class="fas fa-utensils"></i>
+                                <span>Грузинская</span>
+                            </div>
+                            <div class="preference-option" data-value="Паназиатская">
+                                <i class="fas fa-bowl-rice"></i>
+                                <span>Паназиатская</span>
+                            </div>
+                            <div class="preference-option" data-value="Итальянская">
+                                <i class="fas fa-pizza-slice"></i>
+                                <span>Итальянская</span>
+                            </div>
+                        </div>
+                        <div class="form-navigation">
+                            <button class="btn-next" data-next="step2">Далее</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-step" id="step2">
+                        <h3>Ценовая категория</h3>
+                        <div class="preferences-grid">
+                            <div class="preference-option" data-value="Эконом">
+                                <i class="fas fa-ruble-sign"></i>
+                                <span>Эконом (до 1500 ₽)</span>
+                            </div>
+                            <div class="preference-option" data-value="Средняя">
+                                <i class="fas fa-ruble-sign"></i><i class="fas fa-ruble-sign"></i>
+                                <span>Средняя (1500–3000 ₽)</span>
+                            </div>
+                            <div class="preference-option" data-value="Премиум">
+                                <i class="fas fa-ruble-sign"></i><i class="fas fa-ruble-sign"></i><i class="fas fa-ruble-sign"></i>
+                                <span>Премиум (от 3000 ₽)</span>
+                            </div>
+                        </div>
+                        <div class="form-navigation">
+                            <button class="btn-prev" data-prev="step1">Назад</button>
+                            <button class="btn-next" data-next="step3">Далее</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-step" id="step3">
+                        <h3>Тип заведения</h3>
+                        <div class="preferences-grid">
+                            <div class="preference-option" data-value="Ресторан">
+                                <i class="fas fa-wine-glass-alt"></i>
+                                <span>Ресторан</span>
+                            </div>
+                            <div class="preference-option" data-value="Кафе">
+                                <i class="fas fa-coffee"></i>
+                                <span>Кафе</span>
+                            </div>
+                            <div class="preference-option" data-value="Бар">
+                                <i class="fas fa-cocktail"></i>
+                                <span>Бар</span>
+                            </div>
+                            <div class="preference-option" data-value="Быстрое питание">
+                                <i class="fas fa-hamburger"></i>
+                                <span>Фастфуд</span>
+                            </div>
+                        </div>
+                        <div class="form-navigation">
+                            <button class="btn-prev" data-prev="step2">Назад</button>
+                            <button class="btn-next" data-next="step4">Далее</button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-step" id="step4">
+                        <h3>Атмосфера</h3>
+                        <div class="preferences-grid">
+                            <div class="preference-option" data-value="Романтическая">
+                                <i class="fas fa-heart"></i>
+                                <span>Романтическая</span>
+                            </div>
+                            <div class="preference-option" data-value="Семейная">
+                                <i class="fas fa-home"></i>
+                                <span>Семейная</span>
+                            </div>
+                            <div class="preference-option" data-value="Деловая">
+                                <i class="fas fa-briefcase"></i>
+                                <span>Деловая</span>
+                            </div>
+                            <div class="preference-option" data-value="Дружеская">
+                                <i class="fas fa-users"></i>
+                                <span>Дружеская</span>
+                            </div>
+                        </div>
+                        <div class="form-navigation">
+                            <button class="btn-prev" data-prev="step3">Назад</button>
+                            <button class="btn-submit" id="submitPreferences">Получить рекомендации</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendations-results" id="recommendationsResults" style="display: none;">
+                    <h3>Подходящие для вас рестораны</h3>
+                    <div class="restaurant-grid" id="recommendedRestaurants"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="search" class="section">
+            <div class="container">
+                <h2>Поиск ресторанов</h2>
+                <p class="section-description">Найдите идеальное место по вашим критериям</p>
+                
+                <div class="search-container">
+                    <div class="search-filters">
+                        <div class="filter-group">
+                            <label for="searchInput">Название или кухня</label>
+                            <input type="text" id="searchInput" placeholder="Например: итальянская, Бухара...">
+                        </div>
+                        <div class="filter-group">
+                            <label for="cityFilter">Город</label>
+                            <select id="cityFilter">
+                                <option value="">Все города</option>
+                                <option value="Краснодар">Краснодар</option>
+                                <option value="Москва">Москва</option>
+                                <option value="Сочи">Сочи</option>
+                                <option value="Санкт-Петербург">Санкт-Петербург</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="cuisineFilter">Кухня</label>
+                            <select id="cuisineFilter">
+                                <option value="">Все кухни</option>
+                                <option value="Узбекская">Узбекская</option>
+                                <option value="Морепродукты">Морепродукты</option>
+                                <option value="Стейк-хаус">Стейк-хаус</option>
+                                <option value="Грузинская">Грузинская</option>
+                                <option value="Паназиатская">Паназиатская</option>
+                                <option value="Итальянская">Итальянская</option>
+                                <option value="Русская">Русская</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="priceFilter">Цена</label>
+                            <select id="priceFilter">
+                                <option value="">Любая</option>
+                                <option value="Эконом">Эконом</option>
+                                <option value="Средняя">Средняя</option>
+                                <option value="Премиум">Премиум</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="ratingFilter">Рейтинг</label>
+                            <select id="ratingFilter">
+                                <option value="0">Любой</option>
+                                <option value="4">4+</option>
+                                <option value="4.5">4.5+</option>
+                                <option value="4.7">4.7+</option>
+                            </select>
+                        </div>
+                        <div style="display: flex; gap: 1rem; align-items: flex-end;">
+                            <button class="btn-primary" id="applyFilters">
+                                <i class="fas fa-search"></i> Поиск
+                            </button>
+                            <button class="btn-secondary" id="resetFilters">
+                                <i class="fas fa-undo"></i> Сбросить
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="search-results">
+                        <div class="search-stats">
+                            <h3>Найдено ресторанов: <span id="resultsCount">0</span></h3>
+                            <button class="btn-secondary" id="clearSearch" style="padding: 0.5rem 1rem;">
+                                <i class="fas fa-times"></i> Очистить
+                            </button>
+                        </div>
+                        <div class="restaurant-grid" id="searchResults"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="favorites" class="section">
+            <div class="container">
+                <h2>Избранное</h2>
+                <p class="section-description">Ваши любимые рестораны</p>
+                
+                <div class="favorites-container">
+                    <div class="restaurant-grid" id="favoritesList"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="section">
+            <div class="container">
+                <h2>О проекте</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <p>Система рекомендаций ресторанов России — это современный сервис для поиска идеальных мест питания с учетом ваших предпочтений.</p>
+                        <p>Наш алгоритм анализирует кухню, ценовой диапазон, тип заведения и атмосферу, чтобы предложить наиболее подходящие варианты.</p>
+                        <h3>Преимущества:</h3>
+                        <ul>
+                            <li>Обширная база ресторанов по всей России</li>
+                            <li>Интеллектуальные алгоритмы подбора</li>
+                            <li>Детальная информация о каждом заведении</li>
+                            <li>Сохранение избранного</li>
+                            <li>Удобные фильтры поиска</li>
+                        </ul>
+                    </div>
+                    <div class="about-stats">
+                        <div class="stat-card">
+                            <i class="fas fa-utensils"></i>
+                            <div class="stat-number">20</div>
+                            <div class="stat-text">Ресторанов</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-city"></i>
+                            <div class="stat-number">4</div>
+                            <div class="stat-text">Города</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-star"></i>
+                            <div class="stat-number">4.7</div>
+                            <div class="stat-text">Ср. рейтинг</div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-users"></i>
+                            <div class="stat-number">1k+</div>
+                            <div class="stat-text">Пользователей</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>Рестораны России</h3>
+                    <p>Система рекомендаций на основе предпочтений</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Навигация</h3>
+                    <ul>
+                        <li><a href="#" data-section="home">Главная</a></li>
+                        <li><a href="#" data-section="recommendations">Рекомендации</a></li>
+                        <li><a href="#" data-section="search">Поиск</a></li>
+                        <li><a href="#" data-section="favorites">Избранное</a></li>
+                        <li><a href="#" data-section="about">О проекте</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h3>Контакты</h3>
+                    <p><i class="fas fa-envelope"></i> info@restaurants.ru</p>
+                    <p><i class="fas fa-phone"></i> +7 (495) 123-45-67</p>
+                    <div class="social-icons"></div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Рестораны России. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Модальное окно ресторана -->
+    <div class="modal" id="restaurantModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Модальное окно авторизации -->
+    <div class="modal" id="authModal">
+        <div class="modal-content" style="max-width: 400px;">
+            <span class="close-modal">&times;</span>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-tab="login">Вход</button>
+                <button class="auth-tab" data-tab="register">Регистрация</button>
+            </div>
+            <div id="loginForm" class="auth-form active">
+                <h3>Вход</h3>
+                <input type="email" id="loginEmail" placeholder="Email">
+                <input type="password" id="loginPassword" placeholder="Пароль">
+                <button class="btn-primary" id="loginBtn">Войти</button>
+            </div>
+            <div id="registerForm" class="auth-form">
+                <h3>Регистрация</h3>
+                <input type="text" id="registerName" placeholder="Имя">
+                <input type="email" id="registerEmail" placeholder="Email">
+                <input type="password" id="registerPassword" placeholder="Пароль">
+                <button class="btn-primary" id="registerBtn">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- Данные ресторанов ----------
+        const restaurants = [
+            { id: 1, name: 'Золотая Бухара', cuisine: 'Узбекская', city: 'Краснодар', address: 'ул. Академика Трубилина, 60 • этаж 4', rating: 4.7, price: 'Средняя', image: 'крас5.jpg', description: 'Аутентичный узбекский ресторан с богатым выбором плова, мантов и восточных сладостей.', features: ['Wi-Fi', 'Детское меню', 'Летняя веранда', 'Доставка'] },
+            { id: 2, name: 'The Great Kraken', cuisine: 'Морепродукты', city: 'Краснодар', address: 'ул. Красных Партизан, 134, 350049 • этаж 4', rating: 4.5, price: 'Средняя', image: 'крас1.jpg', description: 'Ресторан с фокусом на морепродукты и авторские блюда от шефа.', features: ['Бар', 'Живая музыка', 'Вид на город', 'Коктейльная карта'] },
+            { id: 3, name: 'Барбекю академия Monsieur Jean', cuisine: 'Стейк-хаус', city: 'Краснодар', address: 'ул. имени Тургенева, 39, 350004', rating: 4.8, price: 'Премиум', image: 'крас2.jpg', description: 'Мясной ресторан с собственной камерой вызревания и открытым огнем.', features: ['Винная карта', 'Закрытый двор', 'Кальян', 'Банкетный зал'] },
+            { id: 4, name: 'Мидийное место', cuisine: 'Морепродукты', city: 'Краснодар', address: 'ул. Володи Головатого, 311 • этаж 3', rating: 4.6, price: 'Эконом', image: 'крас3.jpg', description: 'Уютное место для любителей мидий и морепродуктов.', features: ['Бизнес-ланч', 'Своя доставка', 'Детские стулья', 'Акции'] },
+            { id: 5, name: 'Rodina', cuisine: 'Русская', city: 'Краснодар', address: 'Рашпилевская улица, 106А, 350000', rating: 4.7, price: 'Средняя', image: 'крас4.jpg', description: 'Ресторан русской кухни с интерьерами в стиле "дворянская усадьба".', features: ['Живая музыка', 'Фуршет', 'Летняя веранда', 'Караоке'] },
+            { id: 6, name: 'Сахалин', cuisine: 'Морепродукты', city: 'Москва', address: 'Смоленская улица, 8, 121099', rating: 4.9, price: 'Премиум', image: 'москва1.jpg', description: 'Премиальный рыбный ресторан с видом на Москву-реку.', features: ['Панорамный вид', 'Винная карта', 'Закрытый клуб', 'Банкеты'] },
+            { id: 7, name: 'Бьёрн', cuisine: 'Стейк-хаус', city: 'Москва', address: 'Пятницкая улица, 3/4с1, 115035 • этаж 1', rating: 4.7, price: 'Премиум', image: 'москва2.jpg', description: 'Северный стейк-хаус с нордическим интерьером и отличной мясной программой.', features: ['Крафтовое пиво', 'Открытая кухня', 'Кальян', 'Спорт-бар'] },
+            { id: 8, name: 'Erwin', cuisine: 'Итальянская', city: 'Москва', address: 'Кутузовский проспект, 2/1с6, 121248', rating: 4.8, price: 'Премиум', image: 'москва3.jpg', description: 'Популярный итальянский ресторан с открытой верандой и живой музыкой.', features: ['Живая музыка', 'Летняя веранда', 'Караоке', 'Банкетный зал'] },
+            { id: 9, name: 'Тануки', cuisine: 'Паназиатская', city: 'Москва', address: 'ул. Большая Якиманка, 58/2, 119049', rating: 4.5, price: 'Эконом', image: 'москва4.jpg', description: 'Сетевая паназиатская сеть с демократичными ценами.', features: ['Доставка', 'Детское меню', 'Скидки', 'Бизнес-ланч'] },
+            { id: 10, name: 'Osterio Mario', cuisine: 'Итальянская', city: 'Москва', address: 'Автозаводская улица, 18, 115280 • этаж 3', rating: 4.6, price: 'Средняя', image: 'москва5.jpg', description: 'Итальянская остерия с уютной атмосферой и семейными рецептами.', features: ['Винная карта', 'Детский уголок', 'Парковка', 'Закрытый зал'] },
+            { id: 11, name: 'Umi', cuisine: 'Паназиатская', city: 'Сочи', address: 'Краснодарский край, Сочи, микрорайон Центральный, Навагинская улица, 7/3', rating: 4.6, price: 'Средняя', image: 'сочи1.jpg', description: 'Паназиатский ресторан в центре Сочи. Роллы, WOK, том-ям.', features: ['Коктейли', 'Шоу-программа', 'Диджей', 'Кальян'] },
+            { id: 12, name: 'Панорама', cuisine: 'Европейская', city: 'Сочи', address: 'Краснодарский край, Сочи, Альпийская улица, 7/7, 354057', rating: 4.9, price: 'Премиум', image: 'сочи2.jpg', description: 'Ресторан с захватывающим видом на горы и море.', features: ['Панорамный вид', 'Премиум-бар', 'Банкеты', 'Валидация парковки'] },
+            { id: 13, name: 'Паруса на море', cuisine: 'Морепродукты', city: 'Сочи', address: 'Краснодарский край, Сочи, Черноморская улица, 11, корп. 2, 354002', rating: 4.7, price: 'Средняя', image: 'сочи3.jpg', description: 'Ресторан на первой береговой линии. Свежайшие морепродукты.', features: ['Своя терраса', 'Детская комната', 'Живая музыка', 'Пляжная зона'] },
+            { id: 14, name: 'Grill&Bar Хмель', cuisine: 'Гриль', city: 'Сочи', address: 'Краснодарский край, Сочи, Транспортная улица, 130', rating: 4.5, price: 'Средняя', image: 'сочи4.jpg', description: 'Гриль-бар с огромным выбором мясных блюд и собственной пивоварней.', features: ['Своя пивоварня', 'Караоке', 'Спорт-трансляции', 'Кальян'] },
+            { id: 15, name: 'Дюжина', cuisine: 'Русская', city: 'Сочи', address: 'Краснодарский край, Сочи, Транспортная улица, 12/12, 354002', rating: 4.6, price: 'Эконом', image: 'сочи5.jpg', description: 'Семейное кафе с русской и европейской кухней.', features: ['Бизнес-ланч', 'Доставка', 'Детское меню', 'Парковка'] },
+            { id: 16, name: 'Smoke BBQ', cuisine: 'Стейк-хаус', city: 'Санкт-Петербург', address: 'ул. Рубинштейна, 11, 191002', rating: 4.8, price: 'Средняя', image: 'спб1.jpg', description: 'Главный BBQ-ресторан на Рубинштейна.', features: ['Крафт', 'Открытая кухня', 'Летняя веранда', 'Кальян'] },
+            { id: 17, name: 'Gustogram', cuisine: 'Итальянская', city: 'Санкт-Петербург', address: 'Невский проспект, 61, 191025', rating: 4.7, price: 'Средняя', image: 'спб2.jpg', description: 'Стильный итальянский ресторан на Невском.', features: ['Вид на Невский', 'Фотозоны', 'Барная карта', 'Банкеты'] },
+            { id: 18, name: 'Chelentano', cuisine: 'Итальянская', city: 'Санкт-Петербург', address: 'ул. Рубинштейна, 6, 191025', rating: 4.5, price: 'Эконом', image: 'спб3.jpg', description: 'Демократичный итальянский ресторан с вкусной пастой и пиццей.', features: ['Быстрое обслуживание', 'Доставка', 'Бизнес-ланч', 'Акции'] },
+            { id: 19, name: 'Меконг', cuisine: 'Паназиатская', city: 'Санкт-Петербург', address: 'Садовая улица, 42, 190031', rating: 4.6, price: 'Эконом', image: 'спб4.jpg', description: 'Культовое место для любителей Азии.', features: ['Аутентичная кухня', 'Доставка', 'Своя кондитерская', 'Веган-меню'] },
+            { id: 20, name: 'Хачапури Марико', cuisine: 'Грузинская', city: 'Санкт-Петербург', address: 'Малая Садовая улица, 3/54, 191023', rating: 4.8, price: 'Средняя', image: 'спб5.jpg', description: 'Грузинское кафе с лучшими хачапури и хинкали.', features: ['Винная карта', 'Детское меню', 'Летняя веранда', 'Живая музыка'] }
+        ];
+
+        // ---------- Система пользователей и избранного ----------
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let favorites = []; // избранное текущего пользователя
+
+        // Восстановление сессии
+        const savedUser = localStorage.getItem('currentUser');
+        if (savedUser) {
+            currentUser = JSON.parse(savedUser);
+            loadFavoritesForCurrentUser();
+        }
+
+        function saveUsers() {
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function saveCurrentUser() {
+            if (currentUser) {
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            } else {
+                localStorage.removeItem('currentUser');
+            }
+        }
+
+        function loadFavoritesForCurrentUser() {
+            if (currentUser) {
+                favorites = JSON.parse(localStorage.getItem(`favorites_${currentUser.id}`)) || [];
+            } else {
+                favorites = [];
+            }
+        }
+
+        function saveFavorites() {
+            if (currentUser) {
+                localStorage.setItem(`favorites_${currentUser.id}`, JSON.stringify(favorites));
+            }
+        }
+
+        // Обновление интерфейса авторизации
+        function updateAuthUI() {
+            const authContainer = document.getElementById('authButtons');
+            if (currentUser) {
+                authContainer.innerHTML = `
+                    <div class="user-info">
+                        <span class="user-name">${currentUser.name}</span>
+                        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+                    </div>
+                `;
+                document.getElementById('logoutBtn').addEventListener('click', logout);
+            } else {
+                authContainer.innerHTML = `
+                    <button class="auth-btn" id="showLoginBtn">Вход</button>
+                    <button class="auth-btn primary" id="showRegisterBtn">Регистрация</button>
+                `;
+                document.getElementById('showLoginBtn').addEventListener('click', () => openAuthModal('login'));
+                document.getElementById('showRegisterBtn').addEventListener('click', () => openAuthModal('register'));
+            }
+            renderFavorites(); // обновить страницу избранного
+        }
+
+        function logout() {
+            currentUser = null;
+            favorites = [];
+            saveCurrentUser();
+            updateAuthUI();
+            showNotification('Вы вышли из аккаунта', 'info');
+            // переключиться на главную
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('home').classList.add('active');
+            document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+            document.querySelector('nav a[data-section="home"]').classList.add('active');
+        }
+
+        // Открытие модалки авторизации с нужной вкладкой
+        function openAuthModal(tab = 'login') {
+            const modal = document.getElementById('authModal');
+            modal.classList.add('active');
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            if (tab === 'login') {
+                document.querySelector('[data-tab="login"]').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('[data-tab="register"]').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        // Уведомления
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : type === 'error' ? 'fa-exclamation-circle' : 'fa-info-circle'}"></i><span>${message}</span>`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // Работа с избранным (только для авторизованных)
+        window.toggleFavorite = function(id) {
+            if (!currentUser) {
+                showNotification('Необходимо войти в аккаунт', 'error');
+                openAuthModal('login');
+                return;
+            }
+            const restaurant = restaurants.find(r => r.id === id);
+            if (!restaurant) return;
+            const index = favorites.findIndex(fav => fav.id === id);
+            if (index === -1) {
+                favorites.push(restaurant);
+                showNotification(`${restaurant.name} добавлен в избранное`, 'success');
+            } else {
+                favorites.splice(index, 1);
+                showNotification(`${restaurant.name} удален из избранного`, 'info');
+            }
+            saveFavorites();
+            updateFavoritesUI();
+        };
+
+        // Обновить состояние кнопок избранного на всех карточках
+        function updateFavoritesUI() {
+            document.querySelectorAll('.favorite-btn').forEach(btn => {
+                const card = btn.closest('.restaurant-card');
+                if (card) {
+                    const id = parseInt(card.dataset.id);
+                    const isFavorite = favorites.some(fav => fav.id === id);
+                    const icon = btn.querySelector('i');
+                    if (isFavorite) {
+                        btn.classList.add('active');
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                    } else {
+                        btn.classList.remove('active');
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                    }
+                }
+            });
+            // Обновить модалку ресторана, если она открыта
+            const modalBtn = document.querySelector('.detail-favorite-btn');
+            if (modalBtn && modalBtn.dataset.id) {
+                const id = parseInt(modalBtn.dataset.id);
+                const isFavorite = favorites.some(fav => fav.id === id);
+                modalBtn.classList.toggle('active', isFavorite);
+                modalBtn.innerHTML = `<i class="${isFavorite ? 'fas' : 'far'} fa-heart"></i> ${isFavorite ? 'В избранном' : 'В избранное'}`;
+            }
+        }
+
+        // Создание карточки ресторана
+        function createRestaurantCard(restaurant, showFavoriteBtn = true) {
+            const card = document.createElement('div');
+            card.className = 'restaurant-card';
+            card.dataset.id = restaurant.id;
+            const isFavorite = favorites.some(fav => fav.id === restaurant.id);
+            card.innerHTML = `
+                <div class="card-image">
+                    <img src="${restaurant.image}" alt="${restaurant.name}" loading="lazy">
+                    <div class="card-badge"><i class="fas fa-star"></i> ${restaurant.rating}</div>
+                </div>
+                <div class="card-content">
+                    <div class="card-header"><h3>${restaurant.name}</h3></div>
+                    <div class="card-cuisine"><i class="fas fa-utensils"></i> ${restaurant.cuisine}</div>
+                    <div class="card-description">${restaurant.description}</div>
+                    <div class="card-info">
+                        <div class="card-info-item"><i class="fas fa-map-marker-alt"></i><span>${restaurant.city}, ${restaurant.address}</span></div>
+                        <div class="card-info-item"><i class="fas fa-tag"></i><span><span class="info-label">Кухня:</span> ${restaurant.cuisine}</span></div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="card-price"><span class="price-tag">${restaurant.price}</span></div>
+                        ${showFavoriteBtn ? `<button class="favorite-btn ${isFavorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavorite(${restaurant.id})"><i class="${isFavorite ? 'fas' : 'far'} fa-heart"></i></button>` : ''}
+                    </div>
+                </div>
+            `;
+            card.addEventListener('click', () => openRestaurantModal(restaurant));
+            return card;
+        }
+
+        // Модальное окно ресторана
+        function openRestaurantModal(restaurant) {
+            const modal = document.getElementById('restaurantModal');
+            const modalBody = document.getElementById('modalBody');
+            const isFavorite = favorites.some(fav => fav.id === restaurant.id);
+            modalBody.innerHTML = `
+                <div class="restaurant-detail">
+                    <div class="detail-image"><img src="${restaurant.image}" alt="${restaurant.name}"></div>
+                    <div class="detail-header">
+                        <h2>${restaurant.name}</h2>
+                        <div class="detail-rating"><i class="fas fa-star"></i> ${restaurant.rating}</div>
+                    </div>
+                    <div class="detail-info">
+                        <div class="detail-info-item"><i class="fas fa-map-marker-alt"></i><div><strong>Адрес:</strong><p>${restaurant.city}, ${restaurant.address}</p></div></div>
+                        <div class="detail-info-item"><i class="fas fa-utensils"></i><div><strong>Кухня:</strong><p>${restaurant.cuisine}</p></div></div>
+                        <div class="detail-info-item"><i class="fas fa-ruble-sign"></i><div><strong>Ценовая категория:</strong><p>${restaurant.price}</p></div></div>
+                    </div>
+                    <div class="detail-description">${restaurant.description}</div>
+                    <div class="detail-features">${restaurant.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}</div>
+                    <div class="detail-actions">
+                        <button class="detail-favorite-btn ${isFavorite ? 'active' : ''}" data-id="${restaurant.id}" onclick="toggleFavorite(${restaurant.id}); event.stopPropagation();">
+                            <i class="${isFavorite ? 'fas' : 'far'} fa-heart"></i> ${isFavorite ? 'В избранном' : 'В избранное'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            modal.classList.add('active');
+        }
+
+        // Рендер избранного
+        function renderFavorites() {
+            const container = document.getElementById('favoritesList');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!currentUser) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-lock"></i>
+                        <h3>Требуется авторизация</h3>
+                        <p>Войдите, чтобы просматривать и добавлять рестораны в избранное</p>
+                        <button class="btn-primary" onclick="openAuthModal('login')" style="margin-top: 1rem;">Войти</button>
+                    </div>
+                `;
+                return;
+            }
+            if (favorites.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-heart"></i>
+                        <h3>Список избранного пуст</h3>
+                        <p>Добавляйте рестораны в избранное, нажимая на сердечко</p>
+                    </div>
+                `;
+                return;
+            }
+            favorites.forEach(r => container.appendChild(createRestaurantCard(r, true)));
+        }
+
+        // Поиск и фильтры (без изменений)
+        function searchRestaurants() {
+            const searchTerm = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const city = document.getElementById('cityFilter')?.value || '';
+            const cuisine = document.getElementById('cuisineFilter')?.value || '';
+            const price = document.getElementById('priceFilter')?.value || '';
+            const minRating = parseFloat(document.getElementById('ratingFilter')?.value || '0');
+            const filtered = restaurants.filter(r => {
+                if (searchTerm && !`${r.name} ${r.cuisine} ${r.description}`.toLowerCase().includes(searchTerm)) return false;
+                if (city && r.city !== city) return false;
+                if (cuisine && r.cuisine !== cuisine) return false;
+                if (price && r.price !== price) return false;
+                if (r.rating < minRating) return false;
+                return true;
+            });
+            const container = document.getElementById('searchResults');
+            container.innerHTML = '';
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><h3>Ничего не найдено</h3><p>Попробуйте изменить параметры поиска</p></div>';
+            } else {
+                filtered.forEach(r => container.appendChild(createRestaurantCard(r, true)));
+            }
+            document.getElementById('resultsCount').textContent = filtered.length;
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('cityFilter').value = '';
+            document.getElementById('cuisineFilter').value = '';
+            document.getElementById('priceFilter').value = '';
+            document.getElementById('ratingFilter').value = '0';
+            searchRestaurants();
+        }
+
+        // ---------- Инициализация ----------
+        document.addEventListener('DOMContentLoaded', function() {
+            // Тема
+            const themeToggle = document.getElementById('themeToggle');
+            const icon = themeToggle.querySelector('i');
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+            themeToggle.addEventListener('click', () => {
+                if (document.documentElement.hasAttribute('data-theme')) {
+                    document.documentElement.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'light');
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+            });
+
+            // Мобильное меню
+            document.getElementById('menuToggle').addEventListener('click', () => {
+                document.getElementById('mainNav').classList.toggle('active');
+            });
+
+            // Навигация
+            document.querySelectorAll('nav a, .footer-section a[data-section]').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const sectionId = link.dataset.section;
+                    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                    document.getElementById(sectionId).classList.add('active');
+                    document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                    document.querySelector(`nav a[data-section="${sectionId}"]`)?.classList.add('active');
+                    document.getElementById('mainNav').classList.remove('active');
+                    if (sectionId === 'search') searchRestaurants();
+                    if (sectionId === 'favorites') renderFavorites();
+                });
+            });
+
+            // Кнопка "Начать подбор"
+            document.getElementById('startRecommendation').addEventListener('click', () => {
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById('recommendations').classList.add('active');
+                document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+                document.querySelector('nav a[data-section="recommendations"]').classList.add('active');
+            });
+
+            // Предпочтения (без изменений)
+            document.querySelectorAll('.preference-option').forEach(opt => {
+                opt.addEventListener('click', function() {
+                    this.parentElement.querySelectorAll('.preference-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                });
+            });
+
+            document.querySelectorAll('.btn-next').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+                    document.getElementById(this.dataset.next).classList.add('active');
+                });
+            });
+
+            document.querySelectorAll('.btn-prev').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+                    document.getElementById(this.dataset.prev).classList.add('active');
+                });
+            });
+
+            document.getElementById('submitPreferences').addEventListener('click', function() {
+                const cuisine = document.querySelector('#step1 .preference-option.selected')?.dataset.value;
+                const price = document.querySelector('#step2 .preference-option.selected')?.dataset.value;
+                let recommended = restaurants;
+                if (cuisine) recommended = recommended.filter(r => r.cuisine === cuisine);
+                if (price) recommended = recommended.filter(r => r.price === price);
+                recommended = recommended.sort(() => Math.random() - 0.5).slice(0, 6);
+                const container = document.getElementById('recommendedRestaurants');
+                container.innerHTML = '';
+                if (recommended.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-search"></i><h3>Ничего не найдено</h3><p>Попробуйте изменить предпочтения</p></div>';
+                } else {
+                    recommended.forEach(r => container.appendChild(createRestaurantCard(r, true)));
+                }
+                document.querySelectorAll('.form-step').forEach(s => s.classList.remove('active'));
+                document.getElementById('step1').classList.add('active');
+                document.querySelectorAll('.preference-option').forEach(o => o.classList.remove('selected'));
+                document.getElementById('recommendationsResults').style.display = 'block';
+            });
+
+            // Поиск
+            document.getElementById('applyFilters')?.addEventListener('click', searchRestaurants);
+            document.getElementById('resetFilters')?.addEventListener('click', resetFilters);
+            document.getElementById('clearSearch')?.addEventListener('click', resetFilters);
+            ['searchInput', 'cityFilter', 'cuisineFilter', 'priceFilter', 'ratingFilter'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('change', searchRestaurants);
+                    if (id === 'searchInput') el.addEventListener('input', searchRestaurants);
+                }
+            });
+
+            // Модальное окно ресторана
+            document.querySelector('.close-modal').addEventListener('click', () => {
+                document.getElementById('restaurantModal').classList.remove('active');
+            });
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('restaurantModal')) {
+                    document.getElementById('restaurantModal').classList.remove('active');
+                }
+            });
+
+            // Модальное окно авторизации
+            document.querySelectorAll('#authModal .close-modal, #authModal .modal-content .close-modal').forEach(el => {
+                el.addEventListener('click', () => document.getElementById('authModal').classList.remove('active'));
+            });
+            window.addEventListener('click', (e) => {
+                if (e.target === document.getElementById('authModal')) {
+                    document.getElementById('authModal').classList.remove('active');
+                }
+            });
+
+            // Переключение вкладок в auth
+            document.querySelectorAll('.auth-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+                    tab.classList.add('active');
+                    if (tab.dataset.tab === 'login') {
+                        document.getElementById('loginForm').classList.add('active');
+                    } else {
+                        document.getElementById('registerForm').classList.add('active');
+                    }
+                });
+            });
+
+            // Регистрация
+            document.getElementById('registerBtn').addEventListener('click', () => {
+                const name = document.getElementById('registerName').value.trim();
+                const email = document.getElementById('registerEmail').value.trim();
+                const password = document.getElementById('registerPassword').value;
+                if (!name || !email || !password) {
+                    showNotification('Заполните все поля', 'error');
+                    return;
+                }
+                if (users.some(u => u.email === email)) {
+                    showNotification('Пользователь с таким email уже существует', 'error');
+                    return;
+                }
+                const newUser = { id: Date.now(), name, email, password };
+                users.push(newUser);
+                saveUsers();
+                currentUser = newUser;
+                favorites = [];
+                saveCurrentUser();
+                updateAuthUI();
+                document.getElementById('authModal').classList.remove('active');
+                showNotification('Регистрация успешна!', 'success');
+                document.getElementById('registerName').value = '';
+                document.getElementById('registerEmail').value = '';
+                document.getElementById('registerPassword').value = '';
+            });
+
+            // Вход
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const user = users.find(u => u.email === email && u.password === password);
+                if (!user) {
+                    showNotification('Неверный email или пароль', 'error');
+                    return;
+                }
+                currentUser = user;
+                loadFavoritesForCurrentUser();
+                saveCurrentUser();
+                updateAuthUI();
+                document.getElementById('authModal').classList.remove('active');
+                showNotification('Вход выполнен', 'success');
+                document.getElementById('loginEmail').value = '';
+                document.getElementById('loginPassword').value = '';
+            });
+
+            // Популярные рестораны
+            const popularContainer = document.getElementById('popularRestaurants');
+            restaurants.slice(0, 4).forEach(r => popularContainer.appendChild(createRestaurantCard(r, true)));
+
+            // Обновление интерфейса авторизации
+            updateAuthUI();
+            searchRestaurants(); // начальные результаты поиска
+        });
+    </script>
+</body>
+</html>
